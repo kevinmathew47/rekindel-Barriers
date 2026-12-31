@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Check a prize code</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Fredoka;src:url(assets/fredoka-variable.woff2) format("woff2");font-weight:300 700}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;background:#0b1020;color:#fdfbf4;font:17px/1.5 system-ui,sans-serif}
+form{width:min(100%,400px);display:grid;gap:14px}h1{margin:0;font:600 34px/1.1 Fredoka,sans-serif}label{color:#b9d3dc}
+input,button{width:100%;min-height:52px;border:0;border-radius:14px;padding:10px 16px;font:600 19px Fredoka,sans-serif}
+input{background:#fdfbf4;color:#0b1020;text-transform:uppercase}button{background:#f9a90b;color:#0b1020;cursor:pointer}
+:focus-visible{outline:3px solid #ff4520;outline-offset:3px}#out{min-height:78px;margin:0}
+</style></head><body>
+<form id="f"><h1>Check a prize code</h1><label for="c">Code from the game</label><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" required><button>Check</button><p id="out" role="status"></p></form>
+<script>
+const SAY = { genuine: 'Genuine code. Give the free ticket only with 2 paid tickets, and write the code down so it isn’t used twice.', test: 'Test code. Not valid for a ticket.', unknown: 'Not a real code. Check the spelling.' };
+f.onsubmit = async e => { e.preventDefault(); out.textContent = 'Checking…';
+  try { const r = await fetch('/api/check?code=' + encodeURIComponent(c.value)); out.textContent = SAY[(await r.json()).result]; } catch { out.textContent = 'Could not check. Try again.'; } };
+</script></body></html>

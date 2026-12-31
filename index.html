@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carry the Flame · Rekindle ONE·26</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Beat the Night Wind and win a free ticket code for Rekindle ONE·26, valid when you buy 2 tickets.">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Carry the Flame">
+<meta property="og:description" content="Beat the Night Wind and win a free ticket code for Rekindle ONE·26, valid when you buy 2 tickets.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://rekindle-flame.vercel.app/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/rekindle-logo.svg">
+<link rel="preload" href="assets/fredoka-variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Fredoka;src:url(assets/fredoka-variable.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:Poppins;src:url(assets/poppins-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Poppins;src:url(assets/poppins-600.woff2) format("woff2");font-weight:600}
+:root{--navy:#0b1020;--teal:#0a5470;--marigold:#f9a90b;--flame:#ff4520;--paper:#fdfbf4;--sand:#e9e1cd;--mist:#b9d3dc;--ink:#2e3443}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;color-scheme:dark;color:var(--paper);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(#0b1020b0,#0b1020d9),#0b1020 url(assets/tex-navy.webp) center top/620px}
+h1,h2,h3,button,.name,.code{font-family:Fredoka,system-ui,sans-serif}
+button{min-height:50px;border:0;border-radius:99px;padding:10px 28px;font-size:19px;font-weight:600;cursor:pointer;color:var(--navy);background:var(--marigold)}
+button:hover{background:#ffbe3d}
+button.plain{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;font-size:17px;padding:8px 16px;min-height:44px}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:3px}
+
+/* the table: header, wind, board, you. The board takes whatever height is left */
+main{--w:min(100vw - 24px,100dvh - 236px,680px);min-height:100dvh;display:grid;align-content:center;justify-content:center;gap:10px;grid-template-columns:var(--w);
+  padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:center;gap:10px}
+#logo{min-height:44px;padding:0;border-radius:12px;background:none;display:grid;place-items:center}
+#logo img{width:40px;height:46px;display:block}
+h1{margin:0;font-size:26px;line-height:1.1;font-weight:600}
+.seat{display:flex;align-items:center;gap:10px;min-height:48px}
+.seat>svg{width:32px;height:38px;flex:none}
+.seat>div:nth-child(2){flex:1}
+.name{font-size:19px;font-weight:600;line-height:1.2}
+.say{font-size:14px;color:var(--mist);min-height:21px;line-height:1.5}
+.stock{display:flex;gap:3px;align-items:center;flex:none}
+.stock i{width:5px;height:24px;border-radius:3px;background:var(--c)}
+.stock i.used{opacity:.2}
+#board{display:block;width:100%;height:auto;border-radius:clamp(14px,4vw,26px);touch-action:none;user-select:none;-webkit-user-select:none}
+#board.hit{cursor:pointer}
+.cell{fill:var(--sand)}.cell.up{fill:#ffdf9c}.cell.down{fill:#a9cbd6}
+.lamp{fill:none;stroke:#b97400;stroke-width:3;transition:fill .5s}
+.won .lamp{fill:var(--marigold)}
+.dot{fill:var(--flame);opacity:.85}
+.can{fill:#fff;stroke:var(--flame);stroke-width:4}
+.last{fill:none;stroke:#0a5470;stroke-width:4;stroke-dasharray:6 6}
+.bar{fill:var(--flame);stroke:#7d1700;stroke-width:1.5;transform-box:fill-box;transform-origin:center}
+.bar.foe{fill:var(--navy);stroke:#b9d3dc}
+.bar.new{animation:drop .32s cubic-bezier(.2,1.5,.5,1)}
+.ghost{fill:var(--flame);opacity:.65}.ghost.bad{fill:#0b1020;opacity:.35}
+.ghost.held:not(.bad){animation:pulse .8s ease-in-out infinite alternate}
+@keyframes drop{from{opacity:0;transform:scale(.3)}}
+@keyframes pulse{to{opacity:1}}
+.pawn{transition:transform .28s cubic-bezier(.3,.9,.4,1)}
+.lick{transform-origin:0 24px;animation:lick 1.6s ease-in-out infinite alternate}
+@keyframes lick{from{transform:scale(1,.96) skewX(-3deg)}to{transform:scale(.97,1.05) skewX(3deg)}}
+
+/* phone held sideways: wind on the left, board in the middle, you on the right */
+@media(max-height:560px) and (orientation:landscape){
+  main{--w:calc(100dvh - 20px);grid-template-columns:minmax(0,150px) var(--w) minmax(0,150px);align-items:center;column-gap:18px;padding-block:10px}
+  header{grid-area:1/1;align-self:start}header h1{display:none}
+  .seat{flex-direction:column;text-align:center}.seat:nth-of-type(1){grid-area:1/1}.seat:nth-of-type(2){grid-area:1/3}.seat>div:nth-child(2){flex:none}
+  #board{grid-area:1/2}
+}
+
+/* opening */
+#intro,#end{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#intro{background:radial-gradient(circle at 50% 42%,#ff6e1459,#ff5a1412 42%,#0000 62%),linear-gradient(#0b1020c0,#0b1020f0),#0b1020 url(assets/tex-navy.webp) center/620px;transition:opacity .5s .15s,visibility 0s .7s}
+#intro>*{grid-area:1/1}
+#intro.gone{opacity:0;visibility:hidden}
+[hidden]{display:none!important}
+.open{display:grid;justify-items:center;gap:14px;text-align:center;transition:opacity .4s,transform .5s cubic-bezier(.5,0,.8,.4)}
+.open img{width:min(52vw,230px);height:auto;animation:rise 1.2s cubic-bezier(.2,.9,.3,1.1) both}
+.open h2{margin:0;font-size:clamp(38px,11vw,68px);line-height:1;font-weight:600;animation:up .7s .9s both}
+.open p{margin:0;color:var(--mist);font-size:18px;animation:up .7s 1.25s both}
+.carded .open{opacity:0;transform:translateY(-60px) scale(.9)}
+@keyframes rise{from{opacity:0;transform:translateY(90px) scale(.3);filter:brightness(3)}60%{filter:brightness(1.4)}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}}
+.card{width:min(100%,420px);background:var(--paper);color:var(--ink);border-radius:28px;padding:26px 24px 22px;display:grid;gap:18px;justify-items:center;text-align:center;box-shadow:0 24px 70px #0009;color-scheme:light}
+#rules{visibility:hidden;opacity:0;transform:translateY(70vh) rotate(5deg);transition:transform .65s cubic-bezier(.2,1.1,.4,1),opacity .3s,visibility 0s .6s}
+.carded #rules{visibility:visible;opacity:1;transform:none;transition-delay:.25s,.25s,0s}
+.gone #rules{transform:translateY(-110vh) rotate(-7deg);transition:transform .55s cubic-bezier(.6,-.2,.8,.5)}
+.card h2,.card h3{margin:0;color:var(--navy);line-height:1.1;font-weight:600}
+.card h2{font-size:30px}.card h3{font-size:19px}
+.card p{margin:2px 0 0;font-size:15px;line-height:1.45}
+.how{display:grid;gap:14px;text-align:left;width:100%}
+.how>div{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center}
+.how svg{width:72px;height:72px;border-radius:14px;background:var(--teal)}
+.card button{width:100%}
+.card button.plain{color:var(--teal)}
+
+/* result */
+#end{background:#0b1020d9;animation:fade .5s .5s both}
+#end .card{animation:pop .5s .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.9)}}
+#ticket{width:100%;display:grid;gap:4px;padding:18px 14px;border-radius:18px;color:var(--paper);background:linear-gradient(#0b102080,#0b102080),#0b1020 url(assets/tex-navy.webp) center/420px;
+  -webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.code{font-size:clamp(18px,5.6vw,24px);font-weight:600;color:var(--marigold);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+#ticket small{font-size:14px;color:var(--mist)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="flame"><ellipse cy="25" rx="17" ry="5" fill="#0b1020" opacity=".25"/><g class="lick"><path d="M2-30C6-16 20-9 20 7A20 19 0 0 1-20 7C-20-3-13-8-11-17C-6-13-4-9-3-5C3-12 5-21 2-30Z" fill="#ff4520"/><path d="M3-10C5-3 12 1 12 10A12 12 0 0 1-12 10C-12 4-7 1-6-4C-3-2-1 0 0 2C2-2 4-6 3-10Z" fill="#f9a90b"/><circle cy="13" r="5.5" fill="#fff3cf"/></g></g>
+  <g id="wind"><ellipse cy="25" rx="17" ry="5" fill="#0b1020" opacity=".25"/><circle cy="2" r="22" fill="#0b1020"/><path d="M-14 9C-4 15 13 12 13-1C13-11-1-14-5-5C-8 2 1 7 5 1" fill="none" stroke="#b9d3dc" stroke-width="4.5" stroke-linecap="round"/><path d="M-15-4C-14-10-9-15-3-16" fill="none" stroke="#5fa3b8" stroke-width="4" stroke-linecap="round"/></g>
+</defs></svg>
+
+<main id="table">
+  <header><button id="logo" aria-label="How to play"><img src="assets/rekindle-logo.svg" alt=""></button><h1>Carry the Flame</h1></header>
+  <section class="seat" aria-label="Night Wind">
+    <svg viewBox="-24 -32 48 62" aria-hidden="true"><use href="#wind"/></svg>
+    <div><div class="name">Night Wind</div><div class="say" id="foeSay" role="status"></div></div>
+    <div class="stock" id="stock1" role="img" style="--c:#b9d3dc"></div>
+  </section>
+  <svg id="board" viewBox="0 0 660 660" tabindex="0" role="application" aria-label="Game board. Arrow keys move your flame. Press H or V for a barrier, arrows to aim it, Enter to build it, Escape to cancel.">
+    <rect width="660" height="660" fill="#0a5470"/>
+    <g id="cells"></g><g id="hints"></g><g id="bars"></g><g id="ghost"></g>
+    <use id="p1" class="pawn" href="#wind"/><use id="p0" class="pawn" href="#flame"/>
+  </svg>
+  <section class="seat" aria-label="You">
+    <svg viewBox="-24 -32 48 62" aria-hidden="true"><use href="#flame"/></svg>
+    <div><div class="name">You</div><div class="say" id="mySay" role="status"></div></div>
+    <div class="stock" id="stock0" role="img" style="--c:#ff4520"></div>
+  </section>
+</main>
+
+<div id="intro">
+  <div class="open"><img src="assets/rekindle-logo.svg" alt="Rekindle"><h2>Carry the Flame</h2><p>A Rekindle ONE·26 challenge</p></div>
+  <div class="card" id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <h2 id="rulesTitle">Beat the Night Wind</h2>
+    <div class="how">
+      <div><svg viewBox="0 0 72 72" aria-hidden="true"><g fill="#e9e1cd"><rect x="7" y="38" width="27" height="27" rx="5"/><rect x="38" y="38" width="27" height="27" rx="5"/></g><rect x="7" y="7" width="27" height="27" rx="5" fill="#fff" stroke="#ff4520" stroke-width="2"/><rect x="38" y="7" width="27" height="27" rx="5" fill="#ffdf9c"/><path d="M51.500 13C57 19 56 27 51.500 27S46 19 51.500 13Z" fill="#f9a90b" stroke="#b97400" stroke-width="1.500"/><circle cx="20.500" cy="20.500" r="3.500" fill="#ff4520"/><g transform="translate(20.500 52) scale(.44)"><use href="#flame"/></g></svg>
+        <div><h3>Reach any lamp</h3><p>Tap a glowing square to step. Get to the top row before the wind gets to the bottom.</p></div></div>
+      <div><svg viewBox="0 0 72 72" aria-hidden="true"><g fill="#e9e1cd"><rect x="7" y="7" width="27" height="27" rx="5"/><rect x="38" y="7" width="27" height="27" rx="5"/><rect x="7" y="40" width="27" height="25" rx="5"/><rect x="38" y="40" width="27" height="25" rx="5"/></g><rect x="7" y="34.500" width="58" height="5" rx="2.500" fill="#ff4520"/><g transform="translate(20.500 20) scale(.44)"><use href="#wind"/></g></svg>
+        <div><h3>Or block the way</h3><p id="blockHow">Tap a gap between squares, then tap it again to build. You each have 10 barriers, and they stop you too.</p></div></div>
+      <div><svg viewBox="0 0 72 72" aria-hidden="true"><g transform="rotate(-14 36 36)"><path d="M10 22H62V31A5 5 0 0 0 62 41V50H10V41A5 5 0 0 0 10 31Z" fill="#f9a90b"/><path d="M47 24V48" stroke="#0b1020" stroke-width="2" stroke-dasharray="3 3"/><g transform="translate(28 35) scale(.42)"><use href="#flame"/></g></g></svg>
+        <div><h3>Win a free ticket</h3><p>Beat the wind to get a code. Buy 2 tickets and the code gives you a third one free.</p></div></div>
+    </div>
+    <button id="go">Light the flame</button>
+  </div>
+</div>
+
+<div id="end" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <h2 id="endTitle"></h2><p id="endText"></p>
+  <div id="ticket" hidden><span id="tLabel">Your free ticket code</span><span class="code" id="code"></span><small id="codeNote"></small></div>
+  <button id="copy" hidden>Copy code</button>
+  <button id="again">Play again</button>
+</div></div>
+
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), E = createEngine();
+const C = 60, G = 10, PAD = 20, S = C + G;                 // cell, gap, margin, stride
+const KEY = 'carry-the-flame-2';
+// The first game is always the full-strength bot; after that it is either of these. Players aren't told which.
+const LEVELS = { hard: { ms: 2200, open: 25 }, medium: { ms: 900, maxDepth: 2, jitter: 90 } };
+const at = i => [PAD + (i % 9) * S + C / 2, PAD + Math.floor(i / 9) * S + C / 2];
+const slotOf = m => { const v = m >= 164, s = m - (v ? 164 : 100); return { v, r: s >> 3, c: s & 7 }; };
+const wallId = (v, r, c) => (v ? 164 : 100) + r * 8 + c;
+const barAt = m => { const { v, r, c } = slotOf(m), x = PAD + c * S, y = PAD + r * S;
+  return v ? `x="${x + C}" y="${y}" width="${G}" height="${2 * C + G}"` : `x="${x}" y="${y + C}" width="${2 * C + G}" height="${G}"`; };
+
+let state, game, aim = null, busy = false, job = 0, over = -1, note = '', played = 0, prize = null, ready = false;
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ game, played, prize })); } catch {} };
+const recall = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+
+// ---------- sound ----------
+let ac;
+function tone(freqs, len = .12, type = 'sine') {
+  try {
+    ac ??= new AudioContext();
+    freqs.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * len * .8;
+      o.type = type; o.frequency.value = f; o.connect(g).connect(ac.destination);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.1, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+      o.start(t); o.stop(t + len + .02);
+    });
+  } catch {}
+}
+
+// ---------- the bot, in a worker so the page never freezes ----------
+let worker;
+const waiting = new Map();
+try {
+  worker = new Worker(URL.createObjectURL(new Blob([createEngine.toString() +
+    ';const E=createEngine();onmessage=e=>postMessage({id:e.data.id,...E.think(e.data.state,e.data.opts)})'], { type: 'text/javascript' })));
+  worker.onmessage = e => { waiting.get(e.data.id)?.done(e.data); waiting.delete(e.data.id); };
+  worker.onerror = () => { worker = null; for (const w of waiting.values()) w.done(E.think(w.state, { ...w.opts, ms: 900 })); waiting.clear(); };
+} catch { worker = null; }
+const ask = (state, opts) => new Promise(done => {
+  if (!worker) return setTimeout(() => done(E.think(state, { ...opts, ms: 900 })), 60);
+  const id = Math.random(); waiting.set(id, { done, state, opts }); worker.postMessage({ id, state, opts });
+});
+
+// ---------- drawing ----------
+$('cells').innerHTML = Array.from({ length: 81 }, (_, i) => {
+  const [x, y] = at(i), r = Math.floor(i / 9);
+  return `<rect class="cell${r === 0 ? ' up' : r === 8 ? ' down' : ''}" x="${x - C / 2}" y="${y - C / 2}" width="${C}" height="${C}" rx="11"/>` +
+    (r === 0 ? `<path class="lamp" d="M${x} ${y - 13}C${x + 12} ${y - 1} ${x + 9} ${y + 13} ${x} ${y + 13}S${x - 12} ${y - 1} ${x} ${y - 13}Z"/>` : '');
+}).join('');
+const mine = () => ready && !busy && over < 0 && state.turn === 0;
+const WHY = { overlap: 'Another barrier is in the way', sealed: 'That would close the last way through', none: 'You have no barriers left' };
+let shownBars = 0;
+function draw() {
+  for (const p of [0, 1]) {
+    const [x, y] = at(state.pos[p]);
+    $('p' + p).style.transform = `translate(${x}px,${y}px)`;
+    $('stock' + p).innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < state.left[p] ? '' : 'used'}"></i>`).join('');
+    $('stock' + p).setAttribute('aria-label', state.left[p] + ' barriers left');
+  }
+  const bars = game.moves.map((m, i) => [m, i % 2]).filter(([m]) => m > 80);
+  $('bars').innerHTML = bars.map(([m, p], i) => `<rect class="bar${p ? ' foe' : ''}${i >= shownBars ? ' new' : ''}" ${barAt(m)} rx="5"/>`).join('');
+  shownBars = bars.length;
+  let h = '';
+  const n = game.moves.length;
+  if (n && n % 2 === 0 && game.moves[n - 1] < 81) {              // where the wind just came from
+    const [x, y] = at(replay(game.moves.slice(0, -1)).pos[1]);
+    h += `<rect class="last" x="${x - 26}" y="${y - 26}" width="52" height="52" rx="9"/>`;
+  }
+  if (mine()) h += E.pawnMoves(state).map(i => { const [x, y] = at(i);
+    return `<rect class="can" x="${x - 28}" y="${y - 28}" width="56" height="56" rx="10"/><circle class="dot" cx="${x}" cy="${y}" r="7"/>`; }).join('');
+  $('hints').innerHTML = h;
+  drawAim();
+  $('foeSay').textContent = busy ? 'Thinking…' : '';
+  $('board').classList.toggle('won', over === 0);
+}
+function drawAim() {
+  $('ghost').innerHTML = aim ? `<rect class="ghost${aim.why ? ' bad' : ''}${aim.held ? ' held' : ''}" ${barAt(aim.m)} rx="5"/>` : '';
+  $('mySay').textContent = note || (!mine() ? '' : aim?.held ? aim.why ? WHY[aim.why] : 'Tap it again to build' : 'Your turn');
+}
+
+// ---------- turns ----------
+const replay = moves => moves.reduce((s, m) => E.apply(s, m), E.start(0));
+function begin() {
+  job++; aim = null; busy = false; note = ''; over = -1; shownBars = 0; ready = true;
+  game = { level: played === 0 || Math.random() < .5 ? 'hard' : 'medium', moves: [], pass: null };
+  state = E.start(0); $('end').hidden = true; save(); draw(); getPass(game);
+}
+function commit(m) {
+  const who = state.turn;
+  state = E.apply(state, m); game.moves.push(m); aim = null; note = '';
+  if (m > 80) tone([170, 120], .1, 'triangle'); else tone(who ? [300] : [520], .09);
+  over = E.winner(state);
+  if (over >= 0) played++;
+  save(); draw();
+  if (over >= 0) finish();
+}
+function human(m) {
+  if (!mine()) return;
+  if (m > 80) {
+    const why = E.whyNot(state, m);
+    if (why) { note = WHY[why]; tone([110], .12, 'square'); drawAim(); note = ''; return; }
+  } else if (!E.pawnMoves(state).includes(m)) return;
+  commit(m);
+  if (over < 0) reply();
+}
+async function reply() {
+  busy = true; const mineJob = ++job; draw();
+  const { ms, maxDepth, jitter, open } = LEVELS[game.level] || LEVELS.hard, mv = game.moves;
+  const history = mv.map((_, i) => E.keyOf(replay(mv.slice(0, i))));
+  const wait = new Promise(r => setTimeout(r, 700));
+  const got = await ask(state, { ms, maxDepth, history, cameFrom: E.cameFrom(0, mv), jitter: jitter || (mv.length < 8 ? open : 0) });
+  await wait;
+  if (mineJob !== job) return;
+  busy = false; commit(got.move);
+}
+
+// ---------- result and prize ----------
+async function getPass(g) {
+  try { const r = await fetch('api/start', { cache: 'no-store' }); if (r.ok) { g.pass = (await r.json()).pass; if (g === game) save(); } } catch {}
+}
+function finish() {
+  const won = over === 0;
+  tone(won ? [523, 659, 784, 1047] : [330, 262, 196], .2);
+  $('endTitle').textContent = won ? 'You lit the lamps!' : 'The wind got there first';
+  $('endText').textContent = won ? 'You carried the flame all the way. Your prize is ready.' : 'Your flame can be rekindled. Give it another go.';
+  $('ticket').hidden = $('copy').hidden = true;
+  $('again').textContent = won ? 'Play again' : 'Try again'; $('again').className = won ? 'plain' : '';
+  $('end').hidden = false;
+  $('again').focus({ preventScroll: true });
+  if (won) claim();
+}
+async function claim() {
+  $('ticket').hidden = false; $('copy').hidden = true; $('codeNote').textContent = '';
+  if (!prize) {
+    $('code').textContent = 'One moment…';
+    const g = game;
+    if (!g.pass) await getPass(g);
+    try {
+      const r = await fetch('api/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: g.pass, moves: g.moves }) });
+      if (!r.ok) throw 0;
+      prize = await r.json(); save();
+    } catch {
+      $('code').textContent = 'No connection'; $('codeNote').textContent = 'Your win is saved. Check your internet, then try once more.';
+      $('copy').textContent = 'Get my code'; $('copy').hidden = false; $('copy').onclick = claim; return;
+    }
+  }
+  $('code').textContent = prize.code;
+  $('codeNote').textContent = prize.test ? 'Test round: this code can’t be used for a real ticket yet.' : 'Buy 2 tickets and show this code to get a third one free.';
+  $('copy').textContent = 'Copy code'; $('copy').hidden = false;
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(prize.code); $('copy').textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Press and hold the code to copy'; }
+  };
+}
+
+// ---------- pointer: tap a square to step, tap a gap to aim a barrier, tap it again to build ----------
+function spot(e) {
+  const b = $('board').getBoundingClientRect(), k = 660 / b.width;
+  return [(e.clientX - b.left) * k - PAD, (e.clientY - b.top) * k - PAD];
+}
+const clamp = v => Math.max(0, Math.min(7, v));
+const line = v => clamp(Math.round((v - C - G / 2) / S)), mid = i => i * S + C + G / 2;   // nearest gap, and its centre
+const cellUnder = ([x, y]) => { const c = Math.floor((x + G / 2) / S), r = Math.floor((y + G / 2) / S); return c < 0 || r < 0 || c > 8 || r > 8 ? -1 : r * 9 + c; };
+function gapNear([x, y]) {
+  const c = line(x), r = line(y), dx = Math.abs(x - mid(c)), dy = Math.abs(y - mid(r));
+  return { m: wallId(dx < dy, r, c), far: Math.min(dx, dy) };
+}
+function onGhost([x, y]) {                                   // generous finger area around the aimed barrier
+  if (!aim) return false;
+  const { v, r, c } = slotOf(aim.m), along = v ? y - mid(r) : x - mid(c), off = v ? x - mid(c) : y - mid(r);
+  return Math.abs(along) < C + 16 && Math.abs(off) < 30;
+}
+function target(e) {                                         // what is under the pointer: a step, a gap, or nothing
+  const p = spot(e), gap = gapNear(p), cell = cellUnder(p), touch = e.pointerType !== 'mouse';
+  if (E.pawnMoves(state).includes(cell) && gap.far > (touch ? 9 : 12)) return { step: cell };
+  if (!state.left[0]) return {};
+  return touch || gap.far < 20 ? { m: gap.m } : {};
+}
+const aimAt = (m, held) => { aim = m ? { m, held, why: E.whyNot(state, m) } : null; drawAim(); };
+let pressed = null;
+$('board').addEventListener('pointermove', e => {
+  if (!mine()) return;
+  const t = target(e);
+  if (e.pointerType === 'mouse') {
+    if ((aim?.m || 0) !== (t.m || 0)) aimAt(t.m, false);
+    $('board').classList.toggle('hit', t.step !== undefined || !!(aim && !aim.why));
+  } else if (pressed && Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 12) {
+    pressed.dragged = true;                                  // slide a finger to slide the barrier
+    if (state.left[0]) { const g = gapNear(spot(e)); if (g.m !== aim?.m) aimAt(g.m, true); }
+  }
+});
+$('board').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && aim && !aim.held) aimAt(0); });
+$('board').addEventListener('pointerdown', e => {
+  if (e.button || !mine()) return;
+  if (e.pointerType === 'mouse') { const t = target(e); if (t.step !== undefined) human(t.step); else if (t.m) { aimAt(t.m, false); human(t.m); } return; }
+  pressed = { x: e.clientX, y: e.clientY };
+  try { $('board').setPointerCapture(e.pointerId); } catch {}
+});
+$('board').addEventListener('pointerup', e => {
+  const was = pressed; pressed = null;
+  if (!was || was.dragged || !mine()) return;
+  const p = spot(e), t = target(e);
+  if (t.step !== undefined && !(aim && gapNear(p).m === aim.m && gapNear(p).far < 14)) return human(t.step);
+  if (onGhost(p)) return human(aim.m);
+  if (t.m) aimAt(t.m, true); else if (!state.left[0]) { note = WHY.none; drawAim(); note = ''; }
+});
+$('board').addEventListener('pointercancel', () => { pressed = null; });
+
+$('board').addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !mine()) return;
+  const k = e.key, way = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
+  const s = aim?.held ? slotOf(aim.m) : null;
+  if (/^[hv]$/i.test(k) && state.left[0]) {
+    const o = s || { r: clamp(Math.floor(state.pos[1] / 9)), c: clamp(state.pos[1] % 9) };
+    aimAt(wallId(/v/i.test(k), o.r, o.c), true);
+  } else if (k === 'Escape') aimAt(0);
+  else if (way && s) aimAt(wallId(s.v, clamp(s.r + way[0]), clamp(s.c + way[1])), true);
+  else if (way) {                                            // the step (or leap) that goes furthest that way
+    const from = state.pos[0], best = E.pawnMoves(state).map(i => [(Math.floor(i / 9) - Math.floor(from / 9)) * way[0] + (i % 9 - from % 9) * way[1], i]).sort((a, b) => b[0] - a[0])[0];
+    if (best && best[0] > 0) human(best[1]);
+  } else if (k === 'Enter' && s) human(aim.m);
+  else return;
+  e.preventDefault();
+});
+
+// ---------- opening ----------
+const intro = $('intro'), table = $('table');
+if (matchMedia('(hover: hover) and (pointer: fine)').matches)
+  $('blockHow').textContent = 'Click a gap between squares to build. You each have 10 barriers, and they stop you too.';
+function showCard() { if (!intro.classList.contains('carded')) { intro.classList.add('carded'); $('go').focus({ preventScroll: true }); } }
+table.inert = true;
+const timer = setTimeout(showCard, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3000);
+intro.addEventListener('pointerdown', e => { if (!e.target.closest('.card')) { clearTimeout(timer); showCard(); } });
+$('go').onclick = () => {
+  intro.classList.add('gone'); table.inert = false; ready = true; $('board').focus({ preventScroll: true }); tone([392, 523, 659], .12);
+  if (!game) begin(); else { draw(); if (over >= 0) finish(); else if (state.turn === 1 && !busy) reply(); }
+};
+$('logo').onclick = () => { intro.classList.remove('gone'); intro.classList.add('carded'); table.inert = true; ready = false; $('go').focus(); };
+$('again').onclick = begin;
+
+// carry on with the game that was open, if there is one
+{
+  const was = recall();
+  played = was.played || 0; prize = was.prize || null;
+  if (was.game?.moves) try { state = replay(was.game.moves); game = was.game; over = E.winner(state); shownBars = 99; if (over === 1) { game = null; over = -1; } else if (!game.pass) getPass(game); } catch { game = null; }
+  if (!game) state = E.start(0);
+  const g = game; game ??= { moves: [] }; draw(); game = g;
+}
+}
+</script>
+</body>
+</html>
