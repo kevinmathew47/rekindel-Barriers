@@ -369,16 +369,21 @@ function createEngine() {
   /*
    * The easy opponent: blocks the player's route and races for home, but never gets far ahead on its own.
    * After PATIENCE moves it stops holding back, so a player who dawdles still loses.
+   * The same salt and moves always give the same reply, so the server can confirm a claimed game move by move.
    */
   const PATIENCE = 60;
-  function easy(state, moves, came) {
+  function easy(state, moves, salt) {
+    let x = 2166136261;
+    for (const ch of salt + ':' + moves.join()) x = Math.imul(x ^ ch.charCodeAt(0), 16777619);
+    const roll = () => { x = Math.imul(x ^ (x >>> 15), 2246822519) + 1831565813 | 0; return ((x ^ (x >>> 13)) >>> 0) / 4294967296; };
+    roll();
+    const came = cameFrom(0, moves);
     load(state);
     const me = turn, op = 1 - me, mine = D[0][me], here = mine[pos[me]], far = D[0][op][pos[op]], buf = [], n = steps(me, buf);
-    const walk = buf.slice(0, n).map(m => [mine[m] + (m === came[me] ? .6 : 0) + Math.random() * .3, m]).sort((a, b) => a[0] - b[0]);
+    const walk = buf.slice(0, n).map(m => [mine[m] + (m === came[me] ? .6 : 0) + roll() * .3, m]).sort((a, b) => a[0] - b[0]);
     const ahead = walk[0][1], left0 = left[me];
-    if (((ahead / 9) | 0) === GOAL[me] || moves.length > PATIENCE || here - 1 > far) {
-      if (here - 1 <= far + 2 || Math.random() < .7) return ahead;     // well behind: now and then block instead
-    }
+    if (((ahead / 9) | 0) === GOAL[me] || moves.length > PATIENCE) return ahead;
+    if (here - 1 > far && roll() < .5) return ahead;                   // not ahead, so free to run; otherwise it blocks
     const block = [], shape = [], pr = (pos[op] / 9) | 0, pc = pos[op] % 9;
     if (left0) for (const m of legalMoves()) if (m > 80) {
       load(state); setWall(m, 1); distAfterWall(m, D[0], tmp);
@@ -386,9 +391,9 @@ function createEngine() {
       if (tmp[me][pos[me]] > here || Math.abs(r + .5 - pr) > 3 || Math.abs(c + .5 - pc) > 2.5) continue;
       if (cost === 1 || cost === 2) block.push(m, ...(cost === 1 ? [m] : [])); else if (!cost && (op ? r >= pr : r < pr)) shape.push(m);
     }
-    const pick = list => list[(Math.random() * list.length) | 0], side = walk.find(w => w[0] >= here && w[0] < here + .5), roll = Math.random();
-    if (block.length && roll < .75) return pick(block);
-    if (side && roll < .9) return side[1];
+    const pick = list => list[(roll() * list.length) | 0], side = walk.find(w => w[0] >= here && w[0] < here + .5), dice = roll();
+    if (block.length && dice < .75) return pick(block);
+    if (side && dice < .9) return side[1];
     if (shape.length) return pick(shape);
     return side ? side[1] : block.length ? pick(block) : walk[walk.length - 1][1];
   }

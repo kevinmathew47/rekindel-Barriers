@@ -34,17 +34,17 @@ function knowsClue(moves) {
   const clue = (process.env.PRIZE_CLUE || '').split(',').map(Number);
   return clue.length === 4 && Array.isArray(moves) && clue.every((m, i) => moves[i * 2] === m);
 }
-function provesWin(moves) {
+function provesWin(moves, salt) {
   if (!Array.isArray(moves) || moves.length < 13 || moves.length > 400 || !moves.every(Number.isInteger)) return false;
   const E = createEngine(), states = [];
-  let s = E.start(0);
-  for (const m of moves) {
+  let s = E.start(0), easy = typeof salt === 'string' && salt.length < 40;
+  for (const [i, m] of moves.entries()) {
     if (E.winner(s) >= 0 || !E.moves(s).includes(m)) return false;
-    if (s.turn === 1) states.push([s, m]);
+    if (s.turn === 1) { states.push([s, m]); easy = easy && m === E.easy(s, moves.slice(0, i), salt); }
     s = E.apply(s, m);
   }
   if (E.winner(s) !== 0) return false;
-  return botLikeness(E, knowsClue(moves) ? states.slice(0, 3) : states) <= 160;   // after the secret opening the easy bot plays
+  return easy || botLikeness(E, knowsClue(moves) ? states.slice(0, 3) : states) <= 160;   // after the secret opening the easy bot plays
 }
 function botLikeness(E, states) {                          // average slip per move; real games stay low
   return states.reduce((sum, [s, m]) => sum + E.slip(s, m), 0) / states.length;
