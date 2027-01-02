@@ -29,24 +29,19 @@ function checkCode(raw) {
 }
 
 // Replays a claimed game: every move legal, the player won, and the bot's side was played like the bot plays.
-// The clue: PRIZE_CLUE holds the player's secret opening as four cells ("a,b,c,d"). It lives only in the server's settings.
-function knowsClue(moves) {
-  const clue = (process.env.PRIZE_CLUE || '').split(',').map(Number);
-  return clue.length === 4 && Array.isArray(moves) && clue.every((m, i) => moves[i * 2] === m);
-}
-function provesWin(moves) {
-  if (!Array.isArray(moves) || moves.length < 15 || moves.length > 400 || !moves.every(Number.isInteger)) return false;
+function provesWin(moves, salt) {
+  if (!Array.isArray(moves) || moves.length < 13 || moves.length > 400 || !moves.every(Number.isInteger)) return false;
   const E = createEngine(), states = [];
-  let s = E.start(0);
-  for (const m of moves) {
+  let s = E.start(0), gentle = typeof salt === 'string' && salt.length < 40;
+  for (const [i, m] of moves.entries()) {
     if (E.winner(s) >= 0 || !E.moves(s).includes(m)) return false;
-    if (s.turn === 1) states.push([s, m]);
+    if (s.turn === 1) { states.push([s, m]); gentle = gentle && m === E.gentle(s, salt, moves.slice(0, i)); }
     s = E.apply(s, m);
   }
   if (E.winner(s) !== 0) return false;
-  return botLikeness(E, knowsClue(moves) ? states.slice(0, 3) : states) <= 160;   // after the clue the wind sleeps
+  return gentle || botLikeness(E, states) <= 160;
 }
 function botLikeness(E, states) {                          // average slip per move; real games stay low
   return states.reduce((sum, [s, m]) => sum + E.slip(s, m), 0) / states.length;
 }
-module.exports = { knowsClue, newPass, readPass, codeFor, checkCode, provesWin, botLikeness, live };
+module.exports = { newPass, readPass, codeFor, checkCode, provesWin, botLikeness, live };
