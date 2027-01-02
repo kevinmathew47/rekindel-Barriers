@@ -366,32 +366,6 @@ function createEngine() {
   }
   const key = () => h1 + ':' + h2;
 
-  /*
-   * The gentle bot: mostly walks, sometimes strays, now and then drops a barrier.
-   * The same salt and moves always give the same reply, so the server can confirm a claimed game move by move.
-   */
-  const GENTLE = { block: 0.12, stray: 0.28 };
-  function gentle(state, salt, moves) {
-    let x = 2166136261;
-    for (const ch of salt + ':' + moves.join()) x = Math.imul(x ^ ch.charCodeAt(0), 16777619);
-    const roll = () => { x = Math.imul(x ^ (x >>> 15), 2246822519) + 1831565813 | 0; return ((x ^ (x >>> 13)) >>> 0) / 4294967296; };
-    roll();
-    load(state);
-    const me = turn, op = 1 - me, mine = D[0][me], buf = [], cnt = steps(me, buf);
-    const walk = buf.slice(0, cnt).map(m => [mine[m] + roll() / 2, m]).sort((a, b) => a[0] - b[0]).map(w => w[1]);
-    if (((walk[0] / 9) | 0) === GOAL[me]) return walk[0];
-    const r = roll();
-    if (r < GENTLE.block) {
-      const own = mine[pos[me]], far = D[0][op][pos[op]], good = [];
-      for (const m of legalMoves()) if (m > 80) {
-        load(state); setWall(m, 1); distAfterWall(m, D[0], tmp);
-        if (tmp[op][pos[op]] > far && tmp[me][pos[me]] === own) good.push(m);
-      }
-      if (good.length) return good[(roll() * good.length) | 0];
-    }
-    return r < GENTLE.block + GENTLE.stray && cnt > 1 ? walk[1 + ((roll() * (cnt - 1)) | 0)] : walk[0];
-  }
-
   // ---------- public helpers used by the page ----------
   const start = first => ({ pos: [76, 4], left: [10, 10], walls: [], turn: first || 0 });
   function apply(state, m) {
@@ -407,7 +381,7 @@ function createEngine() {
   }
   const winner = s => ((s.pos[0] / 9) | 0) === 0 ? 0 : ((s.pos[1] / 9) | 0) === 8 ? 1 : -1;
   return {
-    start, apply, winner, think, gentle, slip, cameFrom,
+    start, apply, winner, think, slip, cameFrom,
     moves(state) { load(state); return legalMoves(); },
     pawnMoves(state) { load(state); const b = [], n = steps(turn, b); return b.slice(0, n); },
     // why a barrier can't go here: '' when it can

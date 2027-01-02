@@ -29,17 +29,17 @@ function checkCode(raw) {
 }
 
 // Replays a claimed game: every move legal, the player won, and the bot's side was played like the bot plays.
-function provesWin(moves, salt) {
+function provesWin(moves) {
   if (!Array.isArray(moves) || moves.length < 13 || moves.length > 400 || !moves.every(Number.isInteger)) return false;
   const E = createEngine(), states = [];
-  let s = E.start(0), gentle = typeof salt === 'string' && salt.length < 40;
-  for (const [i, m] of moves.entries()) {
+  let s = E.start(0);
+  for (const m of moves) {
     if (E.winner(s) >= 0 || !E.moves(s).includes(m)) return false;
-    if (s.turn === 1) { states.push([s, m]); gentle = gentle && m === E.gentle(s, salt, moves.slice(0, i)); }
+    if (s.turn === 1) states.push([s, m]);
     s = E.apply(s, m);
   }
   if (E.winner(s) !== 0) return false;
-  return gentle || botLikeness(E, states) <= 160;
+  return botLikeness(E, states) <= 160;
 }
 function botLikeness(E, states) {                          // average slip per move; real games stay low
   return states.reduce((sum, [s, m]) => sum + E.slip(s, m), 0) / states.length;

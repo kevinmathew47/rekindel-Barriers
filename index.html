@@ -160,19 +160,17 @@ h1{margin:0;font-size:26px;line-height:1.1;font-weight:600}
 {
 const $ = id => document.getElementById(id), E = createEngine();
 const C = 60, G = 10, PAD = 20, S = C + G;                 // cell, gap, margin, stride
-const KEY = 'carry-the-flame-3';
-const LEVELS = { hard: { ms: 2200, open: 25 }, medium: { ms: 900, maxDepth: 2, jitter: 90 } };
-// Players aren't told which one they are facing.
-const levelFor = round => round === 1 ? 'hard' : round === 5 || round === 8 ? 'easy' : Math.random() < .5 ? 'hard' : 'medium';
+const KEY = 'carry-the-flame-4';
+const THINK = 2200, VARY = 25;                             // ms per bot move, and how much its first moves vary
 const at = i => [PAD + (i % 9) * S + C / 2, PAD + Math.floor(i / 9) * S + C / 2];
 const slotOf = m => { const v = m >= 164, s = m - (v ? 164 : 100); return { v, r: s >> 3, c: s & 7 }; };
 const wallId = (v, r, c) => (v ? 164 : 100) + r * 8 + c;
 const barAt = m => { const { v, r, c } = slotOf(m), x = PAD + c * S, y = PAD + r * S;
   return v ? `x="${x + C}" y="${y}" width="${G}" height="${2 * C + G}"` : `x="${x}" y="${y + C}" width="${2 * C + G}" height="${G}"`; };
 
-let state, game, aim = null, busy = false, job = 0, over = -1, note = '', played = 0, prize = null, ready = false;
+let state, game, aim = null, busy = false, job = 0, over = -1, note = '', prize = null, ready = false;
 
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ game, played, prize })); } catch {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ game, prize })); } catch {} };
 const recall = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
 // ---------- sound ----------
@@ -244,7 +242,7 @@ function drawAim() {
 const replay = moves => moves.reduce((s, m) => E.apply(s, m), E.start(0));
 function begin() {
   job++; aim = null; busy = false; note = ''; over = -1; shownBars = 0; ready = true;
-  game = { level: levelFor(played + 1), salt: Math.random().toString(36).slice(2), moves: [], pass: null };
+  game = { moves: [], pass: null };
   state = E.start(0); $('end').hidden = true; save(); draw(); getPass(game);
 }
 function commit(m) {
@@ -252,7 +250,6 @@ function commit(m) {
   state = E.apply(state, m); game.moves.push(m); aim = null; note = '';
   if (m > 80) tone([170, 120], .1, 'triangle'); else tone(who ? [300] : [520], .09);
   over = E.winner(state);
-  if (over >= 0) played++;
   save(); draw();
   if (over >= 0) finish();
 }
@@ -267,15 +264,10 @@ function human(m) {
 }
 async function reply() {
   busy = true; const mineJob = ++job; draw();
-  if (game.level === 'easy') {
-    await new Promise(r => setTimeout(r, 900));
-    if (mineJob !== job) return;
-    busy = false; return commit(E.gentle(state, game.salt, game.moves));
-  }
-  const { ms, maxDepth, jitter, open } = LEVELS[game.level] || LEVELS.hard, mv = game.moves;
+  const mv = game.moves;
   const history = mv.map((_, i) => E.keyOf(replay(mv.slice(0, i))));
   const wait = new Promise(r => setTimeout(r, 700));
-  const got = await ask(state, { ms, maxDepth, history, cameFrom: E.cameFrom(0, mv), jitter: jitter || (mv.length < 8 ? open : 0) });
+  const got = await ask(state, { ms: THINK, history, cameFrom: E.cameFrom(0, mv), jitter: mv.length < 8 ? VARY : 0 });
   await wait;
   if (mineJob !== job) return;
   busy = false; commit(got.move);
@@ -303,7 +295,7 @@ async function claim() {
     const g = game;
     if (!g.pass) await getPass(g);
     try {
-      const r = await fetch('api/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: g.pass, moves: g.moves, salt: g.salt }) });
+      const r = await fetch('api/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: g.pass, moves: g.moves }) });
       if (!r.ok) throw 0;
       prize = await r.json(); save();
     } catch {
@@ -408,7 +400,7 @@ $('again').onclick = begin;
 // carry on with the game that was open, if there is one
 {
   const was = recall();
-  played = was.played || 0; prize = was.prize || null;
+  prize = was.prize || null;
   if (was.game?.moves) try { state = replay(was.game.moves); game = was.game; over = E.winner(state); shownBars = 99; if (over === 1) { game = null; over = -1; } else if (!game.pass) getPass(game); } catch { game = null; }
   if (!game) state = E.start(0);
   const g = game; game ??= { moves: [] }; draw(); game = g;
