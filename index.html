@@ -230,7 +230,7 @@ function draw() {
     return `<rect class="can" x="${x - 28}" y="${y - 28}" width="56" height="56" rx="10"/><circle class="dot" cx="${x}" cy="${y}" r="7"/>`; }).join('');
   $('hints').innerHTML = h;
   drawAim();
-  $('foeSay').textContent = game.calm && over < 0 ? 'Fast asleep…' : busy ? 'Thinking…' : '';
+  $('foeSay').textContent = busy ? 'Thinking…' : '';
   $('board').classList.toggle('won', over === 0);
 }
 function drawAim() {
@@ -268,15 +268,12 @@ async function reply() {
     const g = game, r = await fetch('api/wind', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ moves: g.moves }), signal: AbortSignal.timeout?.(4000) }).then(r => r.json()).catch(() => ({}));
     if (mineJob !== job) return;
     g.calm = !!r.calm; save();
-    if (g.calm) tone([392, 330, 262, 196], .3);
+    if (g.calm) tone([392, 330], .18);
   }
-  if (game.calm) {                                           // asleep: it drifts about and never blocks
-    $('foeSay').textContent = 'Fast asleep…';
-    await new Promise(r => setTimeout(r, 700));
+  if (game.calm) {                                           // the easy opponent, at the same pace as the hard one
+    await new Promise(r => setTimeout(r, 1300 + Math.random() * 900));
     if (mineJob !== job) return;
-    const now = E.distances(state)[1], all = E.pawnMoves(state), idle = all.filter(m => E.distances(E.apply(state, m))[1] >= now);
-    const pick = idle.length ? idle : all;
-    busy = false; return commit(pick[Math.floor(Math.random() * pick.length)]);
+    busy = false; return commit(E.easy(state, game.moves, E.cameFrom(0, game.moves)));
   }
   const mv = game.moves;
   const history = mv.map((_, i) => E.keyOf(replay(mv.slice(0, i))));

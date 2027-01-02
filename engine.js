@@ -366,6 +366,33 @@ function createEngine() {
   }
   const key = () => h1 + ':' + h2;
 
+  /*
+   * The easy opponent: blocks the player's route and races for home, but never gets far ahead on its own.
+   * After PATIENCE moves it stops holding back, so a player who dawdles still loses.
+   */
+  const PATIENCE = 60;
+  function easy(state, moves, came) {
+    load(state);
+    const me = turn, op = 1 - me, mine = D[0][me], here = mine[pos[me]], far = D[0][op][pos[op]], buf = [], n = steps(me, buf);
+    const walk = buf.slice(0, n).map(m => [mine[m] + (m === came[me] ? .6 : 0) + Math.random() * .3, m]).sort((a, b) => a[0] - b[0]);
+    const ahead = walk[0][1], left0 = left[me];
+    if (((ahead / 9) | 0) === GOAL[me] || moves.length > PATIENCE || here - 1 > far) {
+      if (here - 1 <= far + 2 || Math.random() < .7) return ahead;     // well behind: now and then block instead
+    }
+    const block = [], shape = [], pr = (pos[op] / 9) | 0, pc = pos[op] % 9;
+    if (left0) for (const m of legalMoves()) if (m > 80) {
+      load(state); setWall(m, 1); distAfterWall(m, D[0], tmp);
+      const cost = tmp[op][pos[op]] - far, s = m - (m >= 164 ? 164 : 100), r = s >> 3, c = s & 7;
+      if (tmp[me][pos[me]] > here || Math.abs(r + .5 - pr) > 3 || Math.abs(c + .5 - pc) > 2.5) continue;
+      if (cost === 1 || cost === 2) block.push(m, ...(cost === 1 ? [m] : [])); else if (!cost && (op ? r >= pr : r < pr)) shape.push(m);
+    }
+    const pick = list => list[(Math.random() * list.length) | 0], side = walk.find(w => w[0] >= here && w[0] < here + .5), roll = Math.random();
+    if (block.length && roll < .75) return pick(block);
+    if (side && roll < .9) return side[1];
+    if (shape.length) return pick(shape);
+    return side ? side[1] : block.length ? pick(block) : walk[walk.length - 1][1];
+  }
+
   // ---------- public helpers used by the page ----------
   const start = first => ({ pos: [76, 4], left: [10, 10], walls: [], turn: first || 0 });
   function apply(state, m) {
@@ -381,7 +408,7 @@ function createEngine() {
   }
   const winner = s => ((s.pos[0] / 9) | 0) === 0 ? 0 : ((s.pos[1] / 9) | 0) === 8 ? 1 : -1;
   return {
-    start, apply, winner, think, slip, cameFrom,
+    start, apply, winner, think, easy, slip, cameFrom,
     moves(state) { load(state); return legalMoves(); },
     pawnMoves(state) { load(state); const b = [], n = steps(turn, b); return b.slice(0, n); },
     // why a barrier can't go here: '' when it can

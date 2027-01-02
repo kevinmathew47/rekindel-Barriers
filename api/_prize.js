@@ -44,7 +44,7 @@ function provesWin(moves) {
     s = E.apply(s, m);
   }
   if (E.winner(s) !== 0) return false;
-  return botLikeness(E, knowsClue(moves) ? states.slice(0, 3) : states) <= 160;   // after the secret opening the wind sleeps
+  return botLikeness(E, knowsClue(moves) ? states.slice(0, 3) : states) <= 160;   // after the secret opening the easy bot plays
 }
 function botLikeness(E, states) {                          // average slip per move; real games stay low
   return states.reduce((sum, [s, m]) => sum + E.slip(s, m), 0) / states.length;

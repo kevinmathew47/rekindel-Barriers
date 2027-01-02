@@ -13,7 +13,7 @@ The Rekindle ONE·26 challenge: a 9 × 9 path-and-barrier race against a compute
 | Name | Meaning |
 |---|---|
 | `PRIZE_SECRET` | Signs passes and codes. Changing it makes every earlier code invalid. |
-| `PRIZE_CLUE` | The staff's secret opening: four cells, comma-separated. A player who opens with it gets a sleeping wind. Never commit its value. |
+| `PRIZE_CLUE` | The staff's secret opening: four cells, comma-separated. A player who opens with it gets the easy opponent. Never commit its value. |
 | `PRIZE_LIVE` | Set to `1` when the contest really opens. Until then codes start with `TEST-` and are not valid for tickets. |
 
 No build step and no dependencies. `vercel deploy --prod` publishes it.
